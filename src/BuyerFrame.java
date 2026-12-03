@@ -30,18 +30,18 @@ public class BuyerFrame extends JFrame{
         bottomPanel.add(exitButton);
         add(bottomPanel,BorderLayout.SOUTH);
 
-        refreshButton.addActionListener(e->loadBuyerdata());
+        refreshButton.addActionListener(e->loadBuyerData());
         exitButton.addActionListener(e-> {
             this.dispose();
             new LoginFrame().setVisible(true);
         });
 
-        loadBuyerdata();
+        loadBuyerData();
     }
 
-    private void loadBuyerdata(){
+    private void loadBuyerData(){
         model.setRowCount(0);
-        String sql="SELECT tracking_number, status, create_time FROM packages WHERE phone =? AND status= 'stored'";
+        String sql="SELECT tracking_number, status, create_time FROM packages WHERE phone =? AND status IN ('stored','picked up')";
         try(Connection conn=DriverManager.getConnection(url,username,password);
             PreparedStatement ps=conn.prepareStatement(sql);){
             ps.setString(1,currentPhone);
