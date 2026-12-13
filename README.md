@@ -1,12 +1,12 @@
 # 📦 Express Station Management System
-A robust desktop application designed for express stations to manage daily package drop-offs and pickups. Built with Java Swing and JDBC, featuring Role-Based Access Control (RBAC) for both administrators and customers.
+A robust desktop application designed for express stations to manage daily package drop-offs and pickups. Built with Java Swing and JDBC, featuring Role-Based Access Control for both administrators and customers.
 
-- Course: Java Programming Final Project
-- Author: tarkchech
-- Tech Stack: Java (Swing) | MySQL | JDBC
+- **Course**: Java Programming Final Project
+- **Author**: tarkchech
+- **Tech Stack**: Java (Swing) | MySQL | JDBC
 
 ## 📖 1. Introduction
-This system simulates a real-world express station workflow. It replaces inefficient manual record-keeping with a clean graphical user interface (GUI). The system distinguishes between two roles:
+This system simulates a real-world express station workflow. It replaces inefficient manual record-keeping with a clean graphical user interface. The system distinguishes between two roles:
 
 **Administrator (Admin)** : Manages inbound/outbound packages, tracks timestamps, and monitors warehouse status.
 
@@ -65,8 +65,7 @@ This system simulates a real-world express station workflow. It replaces ineffic
 - **Configure JDBC**: Open LoginFrame.java and MainFrame.java and update the constants:
 
 ```java
-private static final String url = 
-        "jdbc:mysql://localhost:3306/express_station?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai";
+private static final String url = "jdbc:mysql://localhost:3306/express_station?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai";
 private static final String username = "root";
 private static final String password = "Yuanli0311";
 ```
@@ -79,8 +78,8 @@ private static final String password = "Yuanli0311";
   - Select role Admin.
 - **Log in with ID**: 
   - admin001 / Password: 123456.
-  - Enter a new tracking number and phone number, then click Inbound.
-  - Select a row in the table, click Outbound to mark it as picked up.
+  - Enter a new tracking number and phone number, then click **"Inbound"**.
+  - Select a row in the table, click **"Outbound"** to mark it as picked up.
   - Check the bottom status bar for the pending package count.
 - **Test Buyer Flow**:
   - Log out (System -> Exit), or restart the app.
@@ -90,7 +89,7 @@ private static final String password = "Yuanli0311";
 ## 🧠 6. Technical Highlights
 - **MVC/DAO Architecture**: Separated UI components from database logic for better maintainability.
 
-- **Role-Based Views (RBAC)**: Used `CardLayout` for smooth panel switching and dynamic component hiding (the function `setVisible(false)`) for privacy.
+- **Role-Based Views**: Used `CardLayout` for smooth panel switching and dynamic component hiding (the function `setVisible(false)`) for privacy.
 
 - **Data Integrity & Security**: Used `PreparedStatement` to strictly prevent SQL injection. Handled `SQLIntegrityConstraintViolationException` for graceful duplicate tracking number alerts.
 
