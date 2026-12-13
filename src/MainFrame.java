@@ -1,85 +1,118 @@
 import javax.swing.*;
+import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableModel;
-import java.sql.*;
 import java.awt.*;
+import java.sql.*;
 
-public class MainFrame extends JFrame{
+public class MainFrame extends JFrame {
     private DefaultTableModel model;
     private JTable table;
     private JLabel statusLabel;
+
     private JTextField trackingField;
     private JTextField phoneField;
+    private JButton inButton;
+    private JButton outButton;
+    private JButton searchButton;
 
-    private static final String url="jdbc:mysql://localhost:3306/express_station?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai";
-    private static final String username="root";
-    private static final String password="Yuanli0311";
+    private static final String url = "jdbc:mysql://localhost:3306/express_station?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai";
+    private static final String username = "root";
+    private static final String password = "Yuanli0311";
 
-    public MainFrame(){
+    public MainFrame() {
         setTitle("Express Station Management System");
-        setSize(1200,675);
+        setSize(1000, 600);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
+        setLayout(new BorderLayout());
 
-        JPanel topPanel=new JPanel(new FlowLayout(FlowLayout.LEFT));
-        trackingField=new JTextField(15);
-        phoneField=new JTextField(12);
-        JButton inButton=new JButton("Inbound");
-        JButton outButton=new JButton("Outbound");
-        topPanel.add(new JLabel("Tracking Number: "));
-        topPanel.add(trackingField);
-        topPanel.add(new JLabel("Phone Number: "));
-        topPanel.add(phoneField);
-        topPanel.add(inButton);
-        topPanel.add(outButton);
-        add(topPanel,BorderLayout.NORTH);
+        String[] columns = {"Tracking Number", "Phone", "Status", "Inbound Time", "Outbound Time"};
+        model = new DefaultTableModel(columns, 0);
+        table = new JTable(model);
+        table.setRowHeight(25);
+        add(new JScrollPane(table), BorderLayout.CENTER);
 
-        JMenuBar menuBar=new JMenuBar();
-        JMenu queryMenu=new JMenu("Query");
-        JMenu toolsMenu=new JMenu("Tools");
-        JMenuItem refreshItem=new JMenuItem("Refresh table");
-        JMenuItem searchByPhoneItem=new JMenuItem("Search By Phone Number");
-        JMenuItem exitItem=new JMenuItem("Exit Login");
+        JPanel rightPanel = new JPanel();
+        rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
+        rightPanel.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), "Package Operation", TitledBorder.LEFT, TitledBorder.TOP, new Font("Arial", Font.BOLD, 14)),
+                BorderFactory.createEmptyBorder(10, 10, 10, 10)
+        ));
+        rightPanel.setPreferredSize(new Dimension(280, 0));
 
-        queryMenu.add(searchByPhoneItem);
-        toolsMenu.add(refreshItem);
-        toolsMenu.add(exitItem);
-        menuBar.add(queryMenu);
-        menuBar.add(toolsMenu);
+        JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
+        JButton searchButton = new JButton("Search");
+        JButton refreshButton = new JButton("Refresh");
+        searchButton.setPreferredSize(new Dimension(90, 28));
+        refreshButton.setPreferredSize(new Dimension(90, 28));
+        searchPanel.add(searchButton);
+        searchPanel.add(refreshButton);
+        rightPanel.add(searchPanel);
 
-        setJMenuBar(menuBar);
+        rightPanel.add(Box.createVerticalStrut(40));
 
-        refreshItem.addActionListener(e->loadData());
-        searchByPhoneItem.addActionListener(e->{
-            String inputPhone=JOptionPane.showInputDialog(
-                    this,
-                    "Enter phone number to search for belonging packages: ",
-                    "Search by Phone Number",JOptionPane.QUESTION_MESSAGE);
-            if(inputPhone==null||inputPhone.trim().isEmpty()){
-                return;
-            }
-            loadDataByPhone(inputPhone.trim());
-        });
-        exitItem.addActionListener(e->{
-            this.dispose();
-            new LoginFrame().setVisible(true);
-        });
+        JPanel formPanel = new JPanel(new GridBagLayout());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = new Insets(8, 5, 8, 5);
 
-        String[] columns={"Tracking Number","Phone","Status","Inbound Time","Outbound Time"};
-        model=new DefaultTableModel(columns,0);
-        table=new JTable(model);
-        add(new JScrollPane(table),BorderLayout.CENTER);
+        gbc.gridx = 0; gbc.gridy = 0;
+        gbc.weightx = 0; // 标签不拉伸
+        formPanel.add(new JLabel("Tracking No:"), gbc);
 
-        JPanel statusPanel=new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        statusLabel=new JLabel("Standby");
-        statusLabel.setBorder(BorderFactory.createLineBorder(Color.GRAY));
+        gbc.gridx = 1; gbc.gridy = 0;
+        gbc.weightx = 1.0; // 输入框占据剩余空间
+        trackingField = new JTextField();
+        formPanel.add(trackingField, gbc);
+
+        gbc.gridx = 0; gbc.gridy = 1;
+        gbc.weightx = 0;
+        formPanel.add(new JLabel("Phone:"), gbc);
+
+        gbc.gridx = 1; gbc.gridy = 1;
+        gbc.weightx = 1.0;
+        phoneField = new JTextField();
+        formPanel.add(phoneField, gbc);
+
+        rightPanel.add(formPanel);
+
+        rightPanel.add(Box.createVerticalStrut(40));
+
+        JPanel actionPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 0));
+        inButton = new JButton("Inbound");
+        outButton = new JButton("Outbound");
+        inButton.setPreferredSize(new Dimension(100, 35));
+        outButton.setPreferredSize(new Dimension(100, 35));
+        actionPanel.add(inButton);
+        actionPanel.add(outButton);
+        rightPanel.add(actionPanel);
+
+        rightPanel.add(Box.createVerticalGlue());
+
+        add(rightPanel, BorderLayout.EAST);
+
+        JPanel statusPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        statusLabel = new JLabel("Loading...");
         statusPanel.add(statusLabel);
-        add(statusPanel,BorderLayout.SOUTH);
+        add(statusPanel, BorderLayout.SOUTH);
 
         inButton.addActionListener(e -> doInBound());
-        trackingField.addActionListener(e -> doInBound());
         outButton.addActionListener(e -> doOutBound());
+
+        trackingField.addActionListener(e -> doInBound());
+
+        searchButton.addActionListener(e -> {
+            String phone = JOptionPane.showInputDialog(this, "Enter phone number to search:", "Search", JOptionPane.QUESTION_MESSAGE);
+            if (phone != null && !phone.trim().isEmpty()) {
+                loadDataByPhone(phone.trim());
+            }
+        });
+
+        refreshButton.addActionListener(e -> {
+            loadData();
+        });
+
         loadData();
-        updateStatusBar();
         setVisible(true);
     }
 
@@ -163,6 +196,7 @@ public class MainFrame extends JFrame{
         } catch(Exception e){
             showCustomDialog("Failed to connect to database: "+e.getMessage(),"Error",JOptionPane.ERROR_MESSAGE);
         }
+        updateStatusBar();
     }
 
     private void loadDataByPhone(String phone){

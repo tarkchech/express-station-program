@@ -1,4 +1,5 @@
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.sql.*;
 
@@ -18,21 +19,35 @@ public class LoginFrame extends JFrame {
 
     public LoginFrame() {
         setTitle("Express Station - Login");
-        setSize(450,300);
+        setSize(450, 350);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setLocationRelativeTo(null);
         setLayout(new BorderLayout());
 
-        JPanel topPanel = new JPanel(new FlowLayout(FlowLayout.CENTER,10,20));
-        topPanel.add(new JLabel("Please choose your role: "));
-        roleCombo=new JComboBox<>(new String[]{"Buyer","Admin"});
-        topPanel.add(roleCombo);
-        add(topPanel,BorderLayout.NORTH);
+        JPanel headerPanel = new JPanel();
+        headerPanel.setLayout(new BoxLayout(headerPanel, BoxLayout.Y_AXIS));
+        headerPanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 10, 0));
+
+        JLabel titleLabel = new JLabel("Express Station");
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 28));
+        titleLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        headerPanel.add(titleLabel);
+
+        headerPanel.add(Box.createVerticalStrut(15));
+
+        JPanel rolePanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
+        rolePanel.add(new JLabel("Please choose your role:"));
+        roleCombo = new JComboBox<>(new String[]{"Buyer", "Admin"});
+        rolePanel.add(roleCombo);
+        headerPanel.add(rolePanel);
+
+        add(headerPanel, BorderLayout.NORTH);
 
         centerContainer = new JPanel(new CardLayout());
 
         buyerPanel = new JPanel();
         buyerPanel.setLayout(new BoxLayout(buyerPanel, BoxLayout.Y_AXIS));
+        buyerPanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 0, 0));
 
         JPanel buyerInputRow = new JPanel(new FlowLayout(FlowLayout.CENTER));
         buyerInputRow.add(new JLabel("Enter your phone number: "));
@@ -40,10 +55,11 @@ public class LoginFrame extends JFrame {
         buyerInputRow.add(phoneField);
         buyerPanel.add(buyerInputRow);
 
-        buyerPanel.add(Box.createVerticalStrut(20));
+        buyerPanel.add(Box.createVerticalStrut(30));
 
         JPanel buyerBtnRow = new JPanel(new FlowLayout(FlowLayout.CENTER));
         JButton buyerLoginButton = new JButton("Search My Packages");
+        buyerLoginButton.setPreferredSize(new Dimension(180, 35));
         buyerBtnRow.add(buyerLoginButton);
         buyerPanel.add(buyerBtnRow);
 
@@ -51,6 +67,7 @@ public class LoginFrame extends JFrame {
 
         adminPanel = new JPanel();
         adminPanel.setLayout(new BoxLayout(adminPanel, BoxLayout.Y_AXIS));
+        adminPanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 0, 0));
 
         JPanel adminIdRow = new JPanel(new FlowLayout(FlowLayout.CENTER));
         adminIdRow.add(new JLabel("Enter your admin ID:        "));
@@ -64,10 +81,11 @@ public class LoginFrame extends JFrame {
         adminPwdRow.add(adminPwdField);
         adminPanel.add(adminPwdRow);
 
-        adminPanel.add(Box.createVerticalStrut(20));
+        adminPanel.add(Box.createVerticalStrut(30));
 
         JPanel adminBtnRow = new JPanel(new FlowLayout(FlowLayout.CENTER));
         JButton adminLoginButton = new JButton("Login");
+        adminLoginButton.setPreferredSize(new Dimension(180, 35));
         adminBtnRow.add(adminLoginButton);
         adminPanel.add(adminBtnRow);
 
