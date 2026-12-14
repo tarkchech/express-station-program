@@ -2,7 +2,6 @@ import javax.swing.*;
 import javax.swing.border.TitledBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
-import java.awt.event.ActionEvent;
 import java.sql.*;
 
 public class MainFrame extends JFrame {
@@ -14,8 +13,7 @@ public class MainFrame extends JFrame {
     private JTextField phoneField;
     private JButton inButton;
     private JButton outButton;
-    private JButton deleteButton;
-    private JButton updateButton;
+    private JButton searchButton;
 
     private static final String url = "jdbc:mysql://localhost:3306/express_station?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai";
     private static final String username = "root";
@@ -40,7 +38,7 @@ public class MainFrame extends JFrame {
                 BorderFactory.createTitledBorder(BorderFactory.createEtchedBorder(), "Package Operation", TitledBorder.LEFT, TitledBorder.TOP, new Font("Arial", Font.BOLD, 14)),
                 BorderFactory.createEmptyBorder(10, 10, 10, 10)
         ));
-        rightPanel.setPreferredSize(new Dimension(320, 0));
+        rightPanel.setPreferredSize(new Dimension(280, 0));
 
         JPanel searchPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
         JButton searchButton = new JButton("Search");
@@ -59,11 +57,11 @@ public class MainFrame extends JFrame {
         gbc.insets = new Insets(8, 5, 8, 5);
 
         gbc.gridx = 0; gbc.gridy = 0;
-        gbc.weightx = 0;
+        gbc.weightx = 0; // 标签不拉伸
         formPanel.add(new JLabel("Tracking No:"), gbc);
 
         gbc.gridx = 1; gbc.gridy = 0;
-        gbc.weightx = 1.0;
+        gbc.weightx = 1.0; // 输入框占据剩余空间
         trackingField = new JTextField();
         formPanel.add(trackingField, gbc);
 
@@ -80,16 +78,13 @@ public class MainFrame extends JFrame {
 
         rightPanel.add(Box.createVerticalStrut(40));
 
-        JPanel actionPanel = new JPanel(new GridLayout(2,2,10,10));
+        JPanel actionPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 15, 0));
         inButton = new JButton("Inbound");
         outButton = new JButton("Outbound");
-        deleteButton = new JButton("Delete");
-        updateButton = new JButton("Update");
-
+        inButton.setPreferredSize(new Dimension(100, 35));
+        outButton.setPreferredSize(new Dimension(100, 35));
         actionPanel.add(inButton);
         actionPanel.add(outButton);
-        actionPanel.add(deleteButton);
-        actionPanel.add(updateButton);
         rightPanel.add(actionPanel);
 
         rightPanel.add(Box.createVerticalGlue());
@@ -103,8 +98,6 @@ public class MainFrame extends JFrame {
 
         inButton.addActionListener(e -> doInBound());
         outButton.addActionListener(e -> doOutBound());
-        deleteButton.addActionListener(e -> doDelete());
-        updateButton.addActionListener(e -> doUpdate());
 
         trackingField.addActionListener(e -> doInBound());
 
@@ -117,27 +110,6 @@ public class MainFrame extends JFrame {
 
         refreshButton.addActionListener(e -> {
             loadData();
-        });
-
-        deleteButton.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("DELETE"),"doDelete");
-        deleteButton.getActionMap().put("doDelete",new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent e){
-                doDelete();
-            }
-        });
-
-        table.getSelectionModel().addListSelectionListener(e -> {
-            if(e.getValueIsAdjusting()) return;
-
-            int selectedRow = table.getSelectedRow();
-            if(selectedRow >= 0) {
-                String tracking = (String) model.getValueAt(selectedRow, 0);
-                String phone = (String) model.getValueAt(selectedRow, 1);
-
-                trackingField.setText(tracking);
-                phoneField.setText(phone);
-            }
         });
 
         loadData();
@@ -277,81 +249,6 @@ public class MainFrame extends JFrame {
                 JOptionPane.DEFAULT_OPTION,messageType,null,
                 new Object[]{"Done"},"Done"
         );
-    }
-
-    private void doDelete(){
-        int selectedRow=table.getSelectedRow();
-        if(selectedRow==-1){
-            showCustomDialog("Please select a row!","Warning",JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        String trackingNumber=(String)model.getValueAt(selectedRow,0);
-        String status=(String)model.getValueAt(selectedRow,2);
-
-        if("stored".equals(status)){
-            showCustomDialog("Cannot delete a package that is still stored!","Error",JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
-        int confirm=JOptionPane.showConfirmDialog(this,"Are you sure you want to permanently delete record: "+trackingNumber+"?","Confirm Deletion",JOptionPane.YES_NO_OPTION);
-        if(confirm!=JOptionPane.YES_OPTION){
-            return;
-        }
-
-        String sql="DELETE FROM packages WHERE tracking_number=?";
-        try(Connection conn=DriverManager.getConnection(url,username,password);
-            PreparedStatement ps=conn.prepareStatement(sql);){
-            ps.setString(1,trackingNumber);
-            int affectedRows=ps.executeUpdate();
-
-            if(affectedRows>0){
-                showCustomDialog("Successfully deleted!","Success",JOptionPane.INFORMATION_MESSAGE);
-                loadData();
-            } else {
-                showCustomDialog("Failed to delete package!","Error",JOptionPane.ERROR_MESSAGE);
-            }
-        } catch(Exception e){
-            showCustomDialog("Failed to operate database: "+e.getMessage(),"Error",JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    private void doUpdate(){
-        int selectedRow=table.getSelectedRow();
-        if(selectedRow==-1){
-            showCustomDialog("Please select a row!","Warning",JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        String oldTrackingNumber=(String)model.getValueAt(selectedRow,0);
-        String newTrackingNumber=trackingField.getText().trim();
-        String newPhone=phoneField.getText().trim();
-
-        if(newTrackingNumber.isEmpty()){
-            showCustomDialog("Please enter a tracking number!","Error",JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
-        String sql = "UPDATE packages SET tracking_number = ?, phone = ? WHERE tracking_number = ?";
-        try (Connection conn = DriverManager.getConnection(url, username, password);
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-
-            ps.setString(1, newTrackingNumber);
-            ps.setString(2, newPhone);
-            ps.setString(3, oldTrackingNumber);
-
-            int affectedRows = ps.executeUpdate();
-            if(affectedRows>0){
-                showCustomDialog("Successfully updated!","Success",JOptionPane.INFORMATION_MESSAGE);
-                loadData();
-            } else {
-                showCustomDialog("Failed to update package!","Error",JOptionPane.ERROR_MESSAGE);
-            }
-        } catch(SQLIntegrityConstraintViolationException dup){
-          showCustomDialog("Update failed: Tracking number already exists!","Error",JOptionPane.ERROR_MESSAGE);
-        } catch(Exception e){
-            showCustomDialog("Failed to operate database: "+e.getMessage(),"Error",JOptionPane.ERROR_MESSAGE);
-        }
     }
 
     public static void main(String[] args) {
