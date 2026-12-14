@@ -65,10 +65,9 @@ This system simulates a real-world express station workflow. It replaces ineffic
 - **Configure JDBC**: Open LoginFrame.java and MainFrame.java and update the constants:
 
 ```java
-private static final String url = 
-        "jdbc:mysql://localhost:3306/express_station?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai";
+private static final String url = "jdbc:mysql://localhost:3306/?...";
 private static final String username = "root";
-private static final String password = "Yuanli0311";
+private static final String password = "[your password]";
 ```
 - **Run the Application**: Locate the main method in the LoginFrame class and run it.
 
