@@ -13,10 +13,6 @@ public class LoginFrame extends JFrame {
     private JPanel adminPanel;
     private JPanel centerContainer;
 
-    private static final String url="jdbc:mysql://localhost:3306/express_station?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai";
-    private static final String username="root";
-    private static final String password="Yuanli0311";
-
     public LoginFrame() {
         setTitle("Express Station - Login");
         setSize(450, 350);
@@ -50,7 +46,7 @@ public class LoginFrame extends JFrame {
         buyerPanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 0, 0));
 
         JPanel buyerInputRow = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        buyerInputRow.add(new JLabel("Enter your phone number: "));
+        buyerInputRow.add(new JLabel("Phone Number: "));
         phoneField = new JTextField(15);
         buyerInputRow.add(phoneField);
         buyerPanel.add(buyerInputRow);
@@ -70,13 +66,13 @@ public class LoginFrame extends JFrame {
         adminPanel.setBorder(BorderFactory.createEmptyBorder(20, 0, 0, 0));
 
         JPanel adminIdRow = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        adminIdRow.add(new JLabel("Enter your admin ID:        "));
+        adminIdRow.add(new JLabel("   Admin ID:   "));
         adminNoField = new JTextField(15);
         adminIdRow.add(adminNoField);
         adminPanel.add(adminIdRow);
 
         JPanel adminPwdRow = new JPanel(new FlowLayout(FlowLayout.CENTER));
-        adminPwdRow.add(new JLabel("Enter your admin Password: "));
+        adminPwdRow.add(new JLabel("Admin Password:"));
         adminPwdField = new JPasswordField(15);
         adminPwdRow.add(adminPwdField);
         adminPanel.add(adminPwdRow);
@@ -88,6 +84,19 @@ public class LoginFrame extends JFrame {
         adminLoginButton.setPreferredSize(new Dimension(180, 35));
         adminBtnRow.add(adminLoginButton);
         adminPanel.add(adminBtnRow);
+
+        adminPanel.add(Box.createVerticalStrut(30));
+
+        JPanel signUpPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 5, 0));
+        JLabel noAccountLabel = new JLabel("Don't have an account?");
+        JButton signUpButton = new JButton("Sign Up");
+
+        noAccountLabel.setFont(new Font("Arial", Font.PLAIN, 12));
+        signUpButton.setFont(new Font("Arial", Font.PLAIN, 12));
+
+        signUpPanel.add(noAccountLabel);
+        signUpPanel.add(signUpButton);
+        adminPanel.add(signUpPanel);
 
         centerContainer.add(adminPanel, "ADMIN");
 
@@ -116,7 +125,7 @@ public class LoginFrame extends JFrame {
            String adminNo=adminNoField.getText().trim();
            String adminPwd=new String(adminPwdField.getPassword());
            String sql="SELECT * FROM admins WHERE admin_code = ? AND password= ?";
-           try(Connection conn=DriverManager.getConnection(url,username,password);
+           try(Connection conn=DriverManager.getConnection(Utils.url,Utils.username,Utils.password);
                PreparedStatement ps=conn.prepareStatement(sql);){
                ps.setString(1,adminNo);
                ps.setString(2,adminPwd);
@@ -133,6 +142,11 @@ public class LoginFrame extends JFrame {
            } catch(Exception ex){
                JOptionPane.showMessageDialog(LoginFrame.this,"Failed to login: "+ex.getMessage(),"Error",JOptionPane.ERROR_MESSAGE);
            }
+        });
+
+        signUpButton.addActionListener(e -> {
+            this.dispose();
+            new SignUpFrame().setVisible(true);
         });
     }
 }

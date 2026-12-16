@@ -17,10 +17,6 @@ public class MainFrame extends JFrame {
     private JButton deleteButton;
     private JButton updateButton;
 
-    private static final String url = "jdbc:mysql://localhost:3306/express_station?allowPublicKeyRetrieval=true&useSSL=false&serverTimezone=Asia/Shanghai";
-    private static final String username = "root";
-    private static final String password = "Yuanli0311";
-
     public MainFrame() {
         setTitle("Express Station Management System");
         setSize(1000, 600);
@@ -97,7 +93,7 @@ public class MainFrame extends JFrame {
         add(rightPanel, BorderLayout.EAST);
 
         JPanel statusPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        statusLabel = new JLabel("Loading...");
+        statusLabel = new JLabel("Stand By");
         statusPanel.add(statusLabel);
         add(statusPanel, BorderLayout.SOUTH);
 
@@ -156,7 +152,7 @@ public class MainFrame extends JFrame {
             return;
         }
         String sql="INSERT INTO packages (tracking_number, phone) VALUES (?,?)";
-        try(Connection conn=DriverManager.getConnection(url,username,password);
+        try(Connection conn=DriverManager.getConnection(Utils.url,Utils.username,Utils.password);
             PreparedStatement ps =conn.prepareStatement(sql)){
             ps.setString(1,tracking);
             ps.setString(2,phone);
@@ -188,7 +184,7 @@ public class MainFrame extends JFrame {
         }
 
         String sql="UPDATE packages SET status = 'picked up',outbound_time=NOW() WHERE tracking_number =?";
-        try(Connection conn=DriverManager.getConnection(url,username,password);
+        try(Connection conn=DriverManager.getConnection(Utils.url,Utils.username,Utils.password);
             PreparedStatement ps=conn.prepareStatement(sql);){
             ps.setString(1,trackingNumber);
             int affectedRows=ps.executeUpdate();
@@ -207,7 +203,7 @@ public class MainFrame extends JFrame {
 
     private void loadData(){
         model.setRowCount(0);
-        try(Connection conn=DriverManager.getConnection(url,username,password);
+        try(Connection conn=DriverManager.getConnection(Utils.url,Utils.username,Utils.password);
             Statement stmt=conn.createStatement();
             ResultSet rs=stmt.executeQuery("SELECT * FROM packages ORDER BY create_time DESC"))
         {
@@ -231,7 +227,7 @@ public class MainFrame extends JFrame {
         model.setRowCount(0);
         String sql="SELECT * FROM packages WHERE phone =? ORDER BY create_time DESC";
 
-        try(Connection conn=DriverManager.getConnection(url,username,password);
+        try(Connection conn=DriverManager.getConnection(Utils.url,Utils.username,Utils.password);
             PreparedStatement ps=conn.prepareStatement(sql);){
             ps.setString(1,phone);
             try(ResultSet rs=ps.executeQuery()){
@@ -259,7 +255,7 @@ public class MainFrame extends JFrame {
 
     private void updateStatusBar(){
         String sql="SELECT COUNT(*) FROM packages WHERE status = 'stored'";
-        try(Connection conn=DriverManager.getConnection(url,username,password);
+        try(Connection conn=DriverManager.getConnection(Utils.url,Utils.username,Utils.password);
             Statement stmt=conn.createStatement();
             ResultSet rs=stmt.executeQuery(sql);){
             if(rs.next()){
@@ -300,7 +296,7 @@ public class MainFrame extends JFrame {
         }
 
         String sql="DELETE FROM packages WHERE tracking_number=?";
-        try(Connection conn=DriverManager.getConnection(url,username,password);
+        try(Connection conn=DriverManager.getConnection(Utils.url,Utils.username,Utils.password);
             PreparedStatement ps=conn.prepareStatement(sql);){
             ps.setString(1,trackingNumber);
             int affectedRows=ps.executeUpdate();
@@ -333,7 +329,7 @@ public class MainFrame extends JFrame {
         }
 
         String sql = "UPDATE packages SET tracking_number = ?, phone = ? WHERE tracking_number = ?";
-        try (Connection conn = DriverManager.getConnection(url, username, password);
+        try (Connection conn = DriverManager.getConnection(Utils.url, Utils.username, Utils.password);
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, newTrackingNumber);
