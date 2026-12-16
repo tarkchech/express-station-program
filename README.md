@@ -1,16 +1,16 @@
 # 📦 Express Station Management System
-A robust desktop application designed for express stations to manage daily package drop-offs and pickups. Built with Java Swing and JDBC, featuring Role-Based Access Control (RBAC) for both administrators and customers.
+A robust desktop application designed for express stations to manage daily package drop-offs and pickups. Built with Java Swing and JDBC, featuring Role-Based Access Control for both administrators and customers.
 
 - Course: Java Programming Final Project
-- Author: tarkchech
+- Author: tarkchech | cecilia
 - Tech Stack: Java (Swing) | MySQL | JDBC
 
 ## 📖 1. Introduction
-This system simulates a real-world express station workflow. It replaces inefficient manual record-keeping with a clean graphical user interface (GUI). The system distinguishes between two roles:
+This system simulates a real-world express station workflow. It replaces inefficient manual record-keeping with a clean graphical user interface. The system distinguishes between two roles:
 
 **Administrator (Admin)** : Manages inbound/outbound packages, tracks timestamps, and monitors warehouse status.
 
-**Customer (Buyer)**: Queries specific packages using their phone number without accessing the global database.
+**Customer (Buyer)**: Queries or pick up specific packages using their phone number without accessing the global database.
 
 ## ✨ 2. Key Features 
 ### 👨‍💼 Administrator Mode
@@ -62,11 +62,11 @@ This system simulates a real-world express station workflow. It replaces ineffic
 - **Database Initialization**: Execute the database.sql script in your MySQL client.
 (Tip: If you haven't generated the file, run the SQL statements from the Database Design section).
 
-- **Configure JDBC**: Open LoginFrame.java and MainFrame.java and update the constants:
+- **Configure JDBC**: Open `Utils.java` and update the constants:
 
 ```java
 private static final String url = "jdbc:mysql://localhost:3306/?...";
-private static final String username = "root";
+private static final String username = "[your username]";
 private static final String password = "[your password]";
 ```
 - **Run the Application**: Locate the main method in the LoginFrame class and run it.
@@ -77,12 +77,12 @@ private static final String password = "[your password]";
 - **Test Administrator Flow**: 
   - Select role Admin.
 - **Log in with ID**: 
-  - admin001 / Password: 123456.
+  - Default ID: **admin001** / Default Password: **123456**.
   - Enter a new tracking number and phone number, then click Inbound.
   - Select a row in the table, click Outbound to mark it as picked up.
   - Check the bottom status bar for the pending package count.
 - **Test Buyer Flow**:
-  - Log out (System -> Exit), or restart the app.
+  - Log out (System → Exit), or restart the app.
   - Select role Buyer.
   - Enter the phone number used in the previous step. (Only stored packages will be shown).
 
